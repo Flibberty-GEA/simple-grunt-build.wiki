@@ -1,4 +1,10 @@
 Getting started
+
+посмотри на пример грантовской конфигурации - похоже грант из коробки умеет в шаблоны путей
+* [Gulp vs. Grunt for JavaScript Task Automation](http://www.velocitypartners.net/blog/2016/02/19/gulp-vs-grunt-for-javascript-task-automation/)
+* [Configuring tasks](http://gruntjs.com/configuring-tasks)
+
+
 * [Самые нужные плагины для Grunt](https://habrahabr.ru/post/251157/)
 * [http://gruntjs.com/getting-started](http://gruntjs.com/getting-started)
 * [http://gruntjs.com/project-scaffolding](http://gruntjs.com/project-scaffolding)
