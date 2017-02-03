@@ -1,4 +1,4 @@
-[источник](http://gruntjs.com/sample-gruntfile)
+[перевод](http://gruntjs.com/sample-gruntfile)
 
 На этой странице мы посмотрим на создание **Gruntfile**, который покрывает обычные потребности простого проекта. Если вы уже знаете, как создать Gruntfile и вы ищете быстрый пример, вот один из них:
 >             module.exports = function(grunt) {
@@ -102,4 +102,106 @@
 >                 files: ['test/**/*.html']
 >             },
 
+После этого, настало время настроить конфигурацию, чтобы гарантировать, что код проекта придерживается лучших практик. JSHint является инструментом, который может обнаружить проблемы или потенциальные проблемы, такие как высокая цикломатическая сложность, использование оператора равенства вместо оператор строгого равенства, а также определения неиспользуемых переменных и функций.
 
+Мы рекомендуем вам проанализировать с **grunt-contrib-jshin**t все файлы JavaScript вашего проекта, в том числе **Gruntfile** и тестовые файлы. Пример конфигурации **grunt-contrib-jshint** ниже:
+>             jshint: {
+>                 // define the files to lint
+>                 files: ['Gruntfile.js', 'src/**/*.js', 'test/**/*.js'],
+>                     // configure JSHint (documented at http://www.jshint.com/docs/)
+>                     options: {
+>                     // more options here if you want to override JSHint defaults
+>                     globals: {
+>                         jQuery: true,
+>                             console: true,
+>                             module: true
+>                     }
+>                 }
+>             }
+
+Этот плагин принимает массив файлов, а затем объект опций (object of options). Это всё [описано на сайте JSHint](http://jshint.com/docs/). Если вы счастливы с плагином по умолчанию, нет необходимости переопределять их в Gruntfile.
+
+Последний плагин, который осталось настроить - **grunt-contrib-watch**. Мы будем использовать его для запуска тасков **jshint** и **qunit** как только файлы JavaScript будут добавлены, удалены или изменены. При обнаружении каких-либо из указанных изменений файлов (здесь мы используем те же самые файлы, которые мы отдали на проверку JSHint), таска watch будет выполнять задачи, в том порядке в котором мы их задали. Это может быть запущено из командной строки с **grunt watch**.
+
+Превратим предыдущее описание в конфигурацию для результатов **grunt-contrib-watch** в приведенном ниже фрагменте кода:
+>             watch: {
+>                 files: ['<%= jshint.files %>'],
+>                     tasks: ['jshint', 'qunit']
+>             }
+
+С помощью этого сниппета, мы устанавливаем конфигурацию для всех плагинов, упомянутых во введении. Последний шаг, чтобы выполнить это - загрузить Grunt плагины которые нам нужны. Все они должны быть предварительно установлены через npm.
+>             grunt.loadNpmTasks('grunt-contrib-uglify');
+>             grunt.loadNpmTasks('grunt-contrib-jshint');
+>             grunt.loadNpmTasks('grunt-contrib-qunit');
+>             grunt.loadNpmTasks('grunt-contrib-watch');
+>             grunt.loadNpmTasks('grunt-contrib-concat');
+
+И, наконец, установим некоторые таски. Наиболее важными из этих задач является задача по умолчанию **default**:
+>             // this would be run by typing "grunt test" on the command line
+>             grunt.registerTask('test', ['jshint', 'qunit']);
+>             
+>             // the default task can be run just by typing "grunt" on the command line
+>             grunt.registerTask('default', ['jshint', 'qunit', 'concat', 'uglify']);
+
+Таска default выполняется при вызове **Grunt** без указания задачи для выполнения (**grunt**, а не **grunt default**).
+
+# [Полученный Gruntfile](http://gruntjs.com/sample-gruntfile#the-resulting-gruntfile)
+
+Если вы следовали этому руководству правильно, вы должны иметь следующий Gruntfile:
+>             module.exports = function(grunt) {
+>             
+>                 grunt.initConfig({
+>                     pkg: grunt.file.readJSON('package.json'),
+>                     concat: {
+>                         options: {
+>                             separator: ';'
+>                         },
+>                         dist: {
+>                             src: ['src/**/*.js'],
+>                             dest: 'dist/<%= pkg.name %>.js'
+>                         }
+>                     },
+>                     uglify: {
+>                         options: {
+>                             banner: '/*! <%= pkg.name %> <%= grunt.template.today("dd-mm-yyyy") %> */\n'
+>                         },
+>                         dist: {
+>                             files: {
+>                                 'dist/<%= pkg.name %>.min.js': ['<%= concat.dist.dest %>']
+>                             }
+>                         }
+>                     },
+>                     qunit: {
+>                         files: ['test/**/*.html']
+>                     },
+>                     jshint: {
+>                         files: ['Gruntfile.js', 'src/**/*.js', 'test/**/*.js'],
+>                         options: {
+>                             // options here to override JSHint defaults
+>                             globals: {
+>                                 jQuery: true,
+>                                 console: true,
+>                                 module: true,
+>                                 document: true
+>                             }
+>                         }
+>                     },
+>                     watch: {
+>                         files: ['<%= jshint.files %>'],
+>                         tasks: ['jshint', 'qunit']
+>                     }
+>                 });
+>             
+>                 grunt.loadNpmTasks('grunt-contrib-uglify');
+>                 grunt.loadNpmTasks('grunt-contrib-jshint');
+>                 grunt.loadNpmTasks('grunt-contrib-qunit');
+>                 grunt.loadNpmTasks('grunt-contrib-watch');
+>                 grunt.loadNpmTasks('grunt-contrib-concat');
+>             
+>                 grunt.registerTask('test', ['jshint', 'qunit']);
+>             
+>                 grunt.registerTask('default', ['jshint', 'qunit', 'concat', 'uglify']);
+>             
+>             };
+
+[источник](http://gruntjs.com/sample-gruntfile)
