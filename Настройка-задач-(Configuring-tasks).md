@@ -1,3 +1,5 @@
+[перевод Configuring tasks](http://gruntjs.com/configuring-tasks)
+
 В этом руководстве объясняется, как настроить таски для вашего проекта с помощью **Gruntfile**. Если вы не знаете, что такое **Gruntfile**, пожалуйста, прочитайте руководство по [началу работы](http://gruntjs.com/getting-started) и гляньте [образец Gruntfile](http://gruntjs.com/sample-gruntfile).
 
 # [Конфигурация Grunt](http://gruntjs.com/configuring-tasks#grunt-configuration)
@@ -300,6 +302,89 @@
 >                 },
 >             });
 
-## [Переименование свойст](http://gruntjs.com/configuring-tasks#the-rename-property)
+## [Свойство rename](http://gruntjs.com/configuring-tasks#the-rename-property)
 
+Свойство **rename** является уникальным, так как единственное допустимое значение для него является функцией JavaScript. Хотя функция возвращает строку, вы не можете просто использовать строку в качестве значения для переименования (сделав это вы получите ошибку: _Property 'rename' of object # is not a function_). В следующем примере, задача **copy** создаст резервную копию файла **README.md**.
+>         grunt.initConfig({
+>             copy: {
+>                 backup: {
+>                     files: [{
+>                         expand: true,
+>                         src: ['docs/README.md'],    // Файл README.md был указан для резервного копирования
+>                         rename: function () {       // Значение для переименования должно быть функцией
+>                             return 'docs/BACKUP.txt'; // Функция должна возвращать строку с полным местом назначения
+>                         }
+>                     }]
+>                 }
+>             }
+>         });
 
+Когда функция вызывается, **dest** и соответственный путь **src** передаются в функцию и могут быть использованы для возвращения строки вывода. В следующем примере, файлы копируются из папки **dev** в папку **dest**, и переименованы так, чтобы в имени не было слова "beta".
+>             grunt.initConfig({
+>                 copy: {
+>                     production: {
+>                         files: [{
+>                             expand: true,
+>                             cwd: 'dev/',
+>                             src: ['*'],
+>                             dest: 'dist/',
+>                             rename: function (dest, src) {          // Занчения `dest` и `src`могут быть переданы в функцию
+>                                 return dest + src.replace('beta',''); // Параметр `src` переименовывается; параметр `dest` остается тем же самым
+>                             }
+>                         }]
+>                     }
+>                 }
+>             });
+
+Если несколько соответствий **src** пути переименованы в то же самое назначение(т.е. если два различных файлы переименовываются в один и тот же файл), каждый выходной сигнал будет добавлен в массив источников для него.
+
+# [Templates (шаблоны)](http://gruntjs.com/configuring-tasks#templates)
+
+Шаблоны, указанные с помощью `<% %>` будут автоматически расширены, когда задачи прочитают их из конфигурации. Шаблоны будут расширены рекурсивно до последнего.
+
+Весь объект конфигурации является контекст, в котором урегулированы свойства. дополнительные, грантовские и его собственные методы доступны внутри шаблонов, например, `<%= grunt.template.today('yyyy-mm-dd') %>`.
+* `<%= prop.subprop %>` - расширение к значению **prop.subprop** в конфигурации, независимо от типа. Шаблоны, такие как этот, могут быть использованы для ссылки не только на строковые значения, но и массивы или другие объекты.
+* `<% %>` - выполнит произвольный инлайн JavaScript код. Это полезно для управления потоком или зацикливания.
+
+Учитывая пример конфигурации CONCAT задач ниже, работает черновую CONCAT:.. Образец будет генерировать файл с именем Build / abcde.js конкатенацией баннер / * ABCDE * / со всеми файлами, соответствующих Foo / * JS + бар / * JS + BAZ / * .js.
+
+Имеющийся ниже пример конфигурации задачи **concat**, запущеный **grunt concat:sample** будет генерировать файл с именем build/abcde.js конкатенирующий баннер `/* abcde */ ` со всеми файлами, соответствующими  `foo/*.js + bar/*.js + baz/*.js`.
+>             grunt.initConfig({
+>                 concat: {
+>                     sample: {
+>                         options: {
+>                             banner: '/* <%= baz %> */\n',   // '/* abcde */\n'
+>                         },
+>                         src: ['<%= qux %>', 'baz/*.js'],  // [['foo/*.js', 'bar/*.js'], 'baz/*.js']
+>                         dest: 'build/<%= baz %>.js',      // 'build/abcde.js'
+>                     },
+>                 },
+>                 // Произвольные свойства, используемые в шаблонах конфигурации задачи.
+>                 foo: 'c',
+>                 bar: 'b<%= foo %>d', // 'bcd'
+>                 baz: 'a<%= bar %>e', // 'abcde'
+>                 qux: ['foo/*.js', 'bar/*.js'],
+>             });
+
+# [Импорт внешних данных](http://gruntjs.com/configuring-tasks#importing-external-data)
+
+В следующем Gruntfile метаданные проекта импортируются в конфигурацию Grunt из файла **package.json** и плагина [grunt-contrib-uglify](https://github.com/gruntjs/grunt-contrib-uglify) задачи **uglify** настроенной на минификацию исходного файла и динамическое создание баннера, используя эти метаданные.
+
+Grunt имеет **grunt.file.readJSON** и **grunt.file.readYAML** методы импорта для форматов JSON и YAML.
+
+>             grunt.initConfig({
+>                 pkg: grunt.file.readJSON('package.json'),
+>                 uglify: {
+>                     options: {
+>                         banner: '/*! <%= pkg.name %> <%= grunt.template.today("yyyy-mm-dd") %> */\n'
+>                     },
+>                     dist: {
+>                         src: 'src/<%= pkg.name %>.js',
+>                         dest: 'dist/<%= pkg.name %>.min.js'
+>                     }
+>                 }
+>             });
+
+***
+
+[источник](http://gruntjs.com/configuring-tasks)
