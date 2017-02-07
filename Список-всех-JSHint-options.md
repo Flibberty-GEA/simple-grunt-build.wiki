@@ -1,9 +1,13 @@
 [перевод](http://jshint.com/docs/options/)
 
 # [Принуждающие (Enforcing) options](http://jshint.com/docs/options/#enforcing-options)
+
+Если установлено значение **true**, то JSHint будет выдавать больше предупреждений о вашем коде.
 * bitwise - //TODO
 * camelcase - //TODO
-* **curly** - //TODO
+* **curly** - эта опция требует, чтобы вы всегда ставили фигурные скобки вокруг блоков в циклах и условных выражениях. JavaScript позволяет опустить фигурные скобки, когда блок состоит только из одного акта, например:
+> while (day)
+>   shuffle();
 * enforceall - //TODO
 * **eqeqeq** - //TODO
 * es3 - //TODO
